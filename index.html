@@ -462,28 +462,39 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction
 <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#050D08;color:#F4FAEE;font-family:sans-serif;z-index:99;padding:24px;text-align:center">O Mercado+ precisa de JavaScript para somar suas compras. 🛒</div></noscript>
 
 <dialog id="scan" aria-label="Leitor de código de barras">
-<header><b>Escanear</b><button id="scTorch" hidden aria-label="Lanterna">🔦</button><button id="scClose" aria-label="Fechar">✕</button></header>
-<video id="scVideo" playsinline muted></video><p id="scMsg" role="status"></p>
-<div class="sc-l"><input id="scCode" inputmode="numeric" placeholder="Digitar código" aria-label="Código de barras"><button id="scGo">OK</button></div>
+<video id="scVideo" playsinline muted></video><div class="sc-aim" aria-hidden="true"></div>
+<header><button id="scClose" aria-label="Fechar">✕</button><b>Escanear</b><button id="scTorch" hidden aria-label="Lanterna">🔦</button></header>
+<section class="sc-sheet">
+<p id="scMsg" role="status"></p>
+<div class="sc-l sc-code"><input id="scCode" inputmode="none" placeholder="Digitar código" aria-label="Código de barras"><button id="scGo" class="sc-ok">OK</button></div>
+<div id="scCodePad" class="sc-pad" hidden></div>
 <div id="scForm" hidden>
 <input id="scName" list="scNames" placeholder="Nome do produto" aria-label="Nome" maxlength="60"><datalist id="scNames"></datalist>
-<div class="sc-l"><input id="scPrice" inputmode="none" placeholder="R$ 0,00" aria-label="Valor"><button id="scLess" aria-label="Menos">−</button><output id="scQty">1</output><button id="scMore" aria-label="Mais">+</button></div>
-<div id="scPad"></div>
-<button id="scAdd" class="sc-ok">Adicionar e ler próximo</button><button id="scSkip">Ignorar</button></div>
+<div class="sc-l"><input id="scPrice" inputmode="none" placeholder="0,00" aria-label="Valor"><button id="scLess" aria-label="Menos">−</button><output id="scQty">1</output><button id="scMore" aria-label="Mais">+</button></div>
+<div id="scPad" class="sc-pad"></div>
+<div class="sc-l"><button id="scSkip">Ignorar</button><button id="scAdd" class="sc-ok">Adicionar</button></div></div>
 <details><summary>Base de produtos (<span id="scCount"></span>)</summary>
-<textarea id="scText" rows="4" placeholder="Cole a lista do mercado (nota) ou linhas: código;nome;preço" aria-label="Lista para importar"></textarea>
+<textarea id="scText" rows="4" placeholder="Cole: nome [tab] código de barras" aria-label="Lista para importar"></textarea>
 <button id="scImport">Importar</button></details>
-</dialog>
+</section></dialog>
 <style>
-#scan{width:min(100%,420px);max-height:100dvh;margin:auto;padding:14px;border:0;border-radius:20px;background:#0b1a11;color:#f2fbe9}
-#scan::backdrop{background:#000c}#scan header{display:flex;gap:8px;align-items:center}#scan header b{flex:1}
-#scan video{width:100%;height:28dvh;object-fit:cover;border-radius:14px;background:#000;margin-top:8px}
-#scan input,#scan textarea,#scan button,#scan output{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:16px}
-#scan input,#scan textarea{width:100%;min-width:0;margin-bottom:8px}.sc-l{display:flex;gap:6px;align-items:start}.sc-l>:not(input){flex:none}
-#scan .sc-ok{width:100%;margin:0 0 6px;background:#a6ee3a;color:#0b1a11;font-weight:700}#scan summary{padding:12px 0}
+#scan{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;overflow:hidden;background:#000;color:#f2fbe9}
+#scan[open]{display:flex;flex-direction:column;justify-content:flex-end}
+#scVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 16px;background:linear-gradient(#000b,#0000)}
+#scan header b{flex:1;font-size:20px}
+.sc-aim{position:absolute;left:8%;right:8%;top:18%;height:24%;border:3px solid #a6ee3a;border-radius:20px;box-shadow:0 0 0 100vmax #0005;pointer-events:none}
+.sc-sheet{position:relative;max-height:calc(100dvh - 64px);overflow:auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#0e1f15}
+#scan:has(#scForm:not([hidden])) .sc-aim,#scan:has(#scCodePad:not([hidden])) .sc-aim,#scan:has(#scForm:not([hidden])) :is(.sc-code,details){display:none}
+#scan :is(input,textarea,button,output){box-sizing:border-box;min-height:52px;min-width:52px;padding:8px 14px;border:0;border-radius:16px;background:#1d3326;color:inherit;font:inherit;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scan :is(input,textarea){width:100%;min-width:0}#scan #scPrice{font-size:30px;font-weight:700;color:#b8f25a}
+#scan button:active{background:#3b6a49;transform:scale(.95)}#scan output{display:grid;place-items:center}
+#scan .sc-ok{background:#a6ee3a;color:#0b1a11;font-weight:700}#scan #scAdd{flex:1}
+#scMsg{margin:0 4px 8px;font-weight:600}.sc-l{display:flex;gap:8px}.sc-l>:not(input,#scAdd){flex:none}#scName{margin-bottom:8px}
+.sc-pad[hidden]{display:none!important}.sc-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#scan .sc-pad button{height:clamp(46px,7dvh,60px);min-height:0;font-size:26px;font-weight:600}
+#scan summary{padding:14px 4px}
 .row{flex-wrap:wrap;row-gap:4px}.row .row-name{flex:0 0 calc(100% - 40px);font-size:16px;line-height:1.3;color:#f4ffe9;overflow-wrap:anywhere}.row .row-val{margin-left:30px;color:#b8f25a}
-#scPad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-#scan:has(#scForm:not([hidden])) video{height:18dvh}#scan:has(#scForm:not([hidden])) #scCode,#scan:has(#scForm:not([hidden])) #scGo{display:none}
 .dock .sc-open{margin-bottom:8px}
 </style>
 <script>
@@ -823,7 +834,7 @@ function renderCounts(){
 }
 const TRASH='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2m3 0-.8 11a2 2 0 0 1-2 1.9H8.8a2 2 0 0 1-2-1.9L6 7"/><path d="M10 11v6M14 11v6"/></svg>';
 function full(n){
-  const M=Object.fromEntries("Cerv:Cerveja|Beb:Bebida|Refrig:Refrigerante|Antarct:Antarctica|Guar:Guaraná|Agua:Água|Min:Mineral|Pap:Papel|Hig:Higiênico|Alu:Alumínio|Tom:Tomate|Vde:Verde|Fuba:Fubá|Bisnag:Bisnaguinha|Bisc:Biscoito|Salg:Salgadinho|Cond:Condensado|Cafe:Café|Po:Pó|Pessego:Pêssego|Maion:Maionese|Far:Farinha|Mand:Mandioca|Qjo:Queijo|Prov:Provolone|Parm:Parmesão|Feijao:Feijão|Mac:Macarrão|Inst:Instantâneo|Semola:Sêmola|Cr:Creme|Sabte:Sabonete|Sh:Shampoo|Desod:Desodorante|Inset:Inseticida|Marg:Margarina|Iog:Iogurte|Ling:Linguiça|Hamb:Hambúrguer|Acucar:Açúcar|Oleo:Óleo|Requeijao:Requeijão|Croc:Crocante|Lact:Láctea|Liq:Líquido|Adoc:Adoçante|Azeit:Azeite|Choc:Chocolate|Pao:Pão|Musculo:Músculo|Suina:Suína|Energetico:Energético".split("|").map(x=>x.split(":")));
+  const M=Object.fromEntries("Cerv:Cerveja|Beb:Bebida|Refrig:Refrigerante|Antarct:Antarctica|Guar:Guaraná|Agua:Água|Min:Mineral|Pap:Papel|Hig:Higiênico|Alu:Alumínio|Tom:Tomate|Vde:Verde|Fuba:Fubá|Bisnag:Bisnaguinha|Bisc:Biscoito|Salg:Salgadinho|Cond:Condensado|Cafe:Café|Po:Pó|Pessego:Pêssego|Maion:Maionese|Far:Farinha|Mand:Mandioca|Qjo:Queijo|Prov:Provolone|Parm:Parmesão|Feijao:Feijão|Sab:Sabonete|Dent:Dental|Mac:Macarrão|Inst:Instantâneo|Semola:Sêmola|Cr:Creme|Sabte:Sabonete|Sh:Shampoo|Desod:Desodorante|Inset:Inseticida|Marg:Margarina|Iog:Iogurte|Ling:Linguiça|Hamb:Hambúrguer|Acucar:Açúcar|Oleo:Óleo|Requeijao:Requeijão|Croc:Crocante|Lact:Láctea|Liq:Líquido|Adoc:Adoçante|Azeit:Azeite|Choc:Chocolate|Pao:Pão|Musculo:Músculo|Suina:Suína|Energetico:Energético".split("|").map(x=>x.split(":")));
   return String(n||"").replace(/ \(\d+\)/,"").split(" ").map(w=>M[w]||w).join(" ");
 }
 function renderList(opts){
@@ -1290,10 +1301,11 @@ if(typeof ResizeObserver!=="undefined"){try{new ResizeObserver(fitFx).observe(fr
 paintSound();
 renderAll(false);
 persist();
-const SEED="449,83020,Cerv Heineken 350ml;1249,253804,Coca Cola Pet 2l;879,254088,Fanta Laranja 2l;999,277878,Beb Tampico Fr Cit 2;799,952966,Refrig Antarct Guar;179,1068890,Agua Min Cristal Sel;2199,1033999,Toalha Papel Kitchen;2599,1030175,Pap Hig Cotton Fd 30;799,829480,Saco Lixo Jr 50l;799,829455,Saco Lixo Jr 100l;1099,1068369,Papel Alu Facilita;699,1065327,Molho Tom Pomarola;599,835439,Seleta Leg Predilecta;349,218693,Milho Vde Predilecta;499,135941,Ervilha Predilecta;599,560642,Arroz Pateko Int;799,167053,Fuba Zilio 1kg;999,236683,Bisnag Panco Premium;1979,494860,Arroz Pateko Tp1 5kg;199,224677,Molho Tom Fugini;649,22268,Amendoim Dori 150g;899,43141,Bisc Marilan Torta;599,637181,Bala Arcor 7 Belo;299,264903,Salg Torcida 60g;699,513520,Coco Ralado Nordes;1899,1021206,Doce De Festa Dr Oetker;799,1047906,Leite Cond Italac;759,194654,Leite Cond Frimesa;2999,927457,Cafe Po Pilao;1299,315419,Pessego Calda 425g;299,525375,Sal Miramar 1kg;449,196029,Leite Lider Int 1l;199,156752,Fermento Biologico;1349,156787,Fermento Po Royal;1399,596922,Maion Heinz 400g;599,154229,Far Mandioca Jociana;699,155543,Farofa Mand Zilio;899,544272,Feijao Douradinho;8499,869333,Qjo Prov Promissa (kg);799,639095,Feijao Emporio S. Jo;199,171204,Gelatina Dr Oetker (171204);199,171212,Gelatina Dr Oetker (171212);199,171190,Gelatina Dr Oetker (171190);199,171247,Gelatina Dr Oetker (171247);939,173746,Goiabada Predilecta;499,396109,Salg Fabitos Churr;299,428043,Vinagre Fortaleza;929,13838,Adocante Zero Cal;559,513512,Leite Coco Nordes;1599,350621,Farinha Rosca (kg);1149,1031015,Salg Cheetos 160g;699,208094,Mac Galo Semola 500g;249,209112,Mac Inst Panco (209112);499,46485,Bisc Renata Maizena;439,216380,Las Petybon 200;249,209023,Mac Inst Panco (209023);399,765376,Mac Dona Benta;499,210498,Mac Renata C Ovos;1799,918571,Mac Nissin Lamen;1499,30546,Azeite V Fertil;1749,912050,Leite Po Italac;179,170844,Gelatina Bretzke 30g;799,1007351,Uva Passa 200g;589,37974,Beb Lact Lider 1l;299,114650,Cr Leite Mococa 200g;599,281344,Sazon Legumes 60g;599,281425,Sazon Carne 60g;699,976350,Qjo Ralado Parm;299,424650,Croc Pullman (424650);499,1037226,Qjo Ralado Trop;1299,235725,Panetone Di Lucca Choc;1999,91286,Chocottone Bauducco 400g;1799,291323,Vinho Cancao 750ml;779,231843,Oleo Soja Liza 900ml;299,906450,Croc Pullman (906450);999,79332,Ketchup Predilecta;1399,495301,Palmito Rigomel Pupunha;1499,13072,Acucar Sta Isabel 5kg;399,72141,Caldo Maggi Gal;579,155195,Far Trigo Venturelli;1199,1053701,Energetico Baly 2l;899,957062,Energetico Energy;979,939021,Energetico Big Power;849,550388,Refrig H2oh Limoneto;2499,179426,Inset SBP Multi;599,113603,Cr Dental Sorriso;2299,134988,Antisseptico Colgate Plax;499,1002597,Sabte Farnese (1002597);499,1002589,Sabte Farnese (1002589);499,1002619,Sabte Farnese (1002619);499,1002627,Sabte Farnese (1002627);599,255807,Gatorade Tangerina;1999,998257,Sh Palmolive Nat;2199,1091719,Vinho Goes;1399,123587,Desod Dove Roll On;1199,632716,Desod Bozzano Aero;599,262161,Sabonete Phebo 90g;399,218731,Milho Vde Quero;599,296597,Batata Doce Rosada (kg);99,946591,Refresco Frisco (946591);99,976199,Refresco Frisco (976199);1999,867926,Costela (kg);3699,867616,Musculo (kg);899,307181,Salsicha Perdigao (kg);1879,305588,Asa Frango (kg);1299,449970,Coxa Sobrecoxa (kg);1699,867985,Paleta Suina (kg);1899,340979,File Peito Seara 1kg;1999,1060040,File Coxa Frango;1899,176907,Hamb Seara Texas;999,215104,Marg Qualy 500g;1199,1071998,Iog Grego Carolina;879,202843,Ling Fininha Seara;4399,456640,Bacon Sadia (kg);2999,307238,Bacon Perdigao (kg);799,854271,Tomate Cereja;999,320340,Frango Inteiro (kg);1899,193380,Lasanha Seara 600g;799,953717,Marg Claybom 500g;329,955078,Iog Liq Batavo 170g;1699,933686,Requeijao Vigor 400g;899,938785,Beb Lact Vovo 800;1299,1089676,Pao De Queijo Biacci;2399,1008650,Batata Crinkle;799,1041495,Torrada Marilan (1041495);2999,23884,Ap Barbear Gillette;1149,1031074,Salg Fandangos 160g;1099,1063120,Bombom Neugebauer;1399,1091638,Coquetel Whisky Mansao;379,996742,Wafer Piraque (996742);379,996734,Wafer Piraque (996734);799,286443,Torrada Marilan (286443);1099,45675,Rosquinha Panco;999,1030213,Massa Pastel Arosco;1599,298930,Pimentao Verde (kg);1399,1098314,Milhoca Chico Bento;1099,1087312,Batata Chef Chips;999,965065,Wrap Wickbold;1199,982571,Chopp Vinho Stempel;399,254738,Sprite 350ml;2190,891177,Mortadela Seara (kg);1099,582930,Cig LM First Cut Red;299,1084283,Choc Kit Kat";
+const SEED="Cerv Heineken 350ml|7896045506873;Coca Cola Pet 2l|7894900027013;Fanta Laranja 2l|7894900031515;Beb Tampico Fr Cit 2|0095188878572;Refrig Antarct Guar|7891991015868;Agua Min Cristal Sel|7898944548022;Toalha Papel Kitchen|7896061900266;Pap Hig Cotton Fd 30|7896301802923;Saco Lixo Jr 50l C 1|7896960650033;Saco Lixo Jr 100l C|7896960690046;Papel Alu Facilita|7898613180263;Molho Tom Pomarola S|7896036099773;Seleta Leg Predilect|7896292347786;Milho Vde Predilecta|7896292340503;Ervilha Predilecta L|7896292340541;Arroz Pateko Int Tp1|7896086420138;Fuba Zilio 1kg|7896280400127;Bisnag Panco Premium|7891203010605;Arroz Pateko Tp1 5kg|7896086419774;Molho Tom Fugini Sc|7897517206086;Amendoim Dori 150g|7896058599626;Bisc Marilan Torta 3|7896003738803;Bala Arcor 7 Belo 90|7891118027194;Salg Torcida 60g|7892840822552;Coco Ralado s Nordes|7898370100450;Doce De Festa Dr Oet|7891048001943;Leite Cond Italac 39|7898080642646;Leite Cond Frimesa T|7896275960896;Cafe Po Pilao Abr|7896089013658;Pessego Calda Gb 425g|7896481600012;Sal Miramar Ref 1kg|7896110192918;Leite Lider Int 1l|7896569405003;Fermento Biologico f|7898409957970;Fermento Po Royal 25|7622300119652;Maion Heinz 400g|7896102582949;Far Mandio Jociana G|7896754200475;Farofa Mand Zilio Ba|7896280401933;Feijao Douradinho Pr|7896517600153;Qjo Prov Promissa Pc|;Feijao Emporio S. Jo|7896086421982;Gelatina Dr Oetker 2|7891048050620,7891048050637,7891048050613,7891048050644;Goiab Predilecta Cas|7896292370050;Salg Fabitos Churr 9|7896481056550;Vinagre Fortaleza Al|7896048284648;Adoc Liq Zero Cal 10|7896094910904;Leite Coco S. Nordes|7898370100320;Farinha Rosca Kg|;Salg Cheetos 160g|7892840822323;Mac Galo Semola 500g|7896022200695;Mac Inst Panco 85g|7891203057518,7891203059796;Bisc Renata Maizena|7896022205201;Las Petybon Trad 200|7896005271377;Mac Dona Benta Semol|7896005286524;Mac Renata C Ovos 50|7896022200299;Mac Nissin Lamen Lv|7891079014097;Azeit Verde v Fertil|7896272000830;Leite Po Italac Inst|7898080641694;Gelatina Bretzke 30g|7896072048971;Uva Passa Pta S S 20|;Beb Lact Lider 1l|7896569400534;Cr Leite Mococa 200g|7891030003467;Sazon Legumes 60g|7891132019403;Sazon Carne 60g|7891132019281;Qjo Ralado Parm Pres|7896034680126;Croc Pullman 40g|7896002365963,7896002302449;Qjo Ralado Trop Dina|7896490100077;Panet Di Lucca Choc|7896064203456;Chocottone Bauducco 400g|7891962027395;Vinho Cancao 750ml|7896780900196;Oleo Soja Liza 900ml|7896036090244;Ketchup Predilecta T|7896292300460;Palm Rigomel Pupunha|7897369200713;Ac Cristal Sta Isabel 5kg|7898187830052;Caldo Maggi Gal 114g|7891000251539;Far Trigo Venturell|7896534400200;Energetico Baly 2l|7898080662668;Energetico Energy 15|7898963997344;Energetico Big Power|7898295301277;Refrig H2oh Limonet|7892840812874;Inset Sbp Multi Inse|7891035617959;Cr Dent Sorriso Fre|7891528038568;Anti Sep Colg Plax L|7509546679617;Sabte Farnese 180g|7897751900184,7897751900214,7897751902096,7897751900238;Gatorade Tangerina 5|7892840808044;Sh Palmolive Nat 650|7509546674957;Vinho Goes Q. Dos Vi|7896266191209;Desod Dove Roll On M|78930780;Desod Bozzano Aero 1|7891350032406;Sab Phebo 90g Odor D|7896512909787;Milho Vde Quero 170g|7896102500608;Batata Doce Rosada K|;Refresco Frisco 18g|7896045112128,7896045112616;Costela S.Bc Kg|;Musculo B Diant Bc K|;Sals Perdigao Hot Do|;Asa Fgo Bc Kg|;Coxa Sobrecoxa Fgo B|;Paleta S.C Osso Kg|;File Peito Seara 1kg|7894904015108;File Cox S Cox Fgo A|7898250797855;Hamb Bov Seara Texas|7894904002450;Marg Qualy Crem 500g|7893000394209;Iog Grego Carolina P|7896691105031;Ling Fininha Def Sea|7894904204557;Bacon Sadia Pedaco K|;Bacon Perdigao Pedaco Kg|;Tomate Cereja Grape|7898948293355;Frango Inteiro Itabo|;Lasanha Seara 600g|7894904070596;Marg Claybom 500g|7891515548889;Iog Liq Batavo 170g|7891097102851;Req Vigor Trad 400g|7896625211401;Beb Lact Vovo Gf 800|7898206020297;Pao De Queijo Biacci|7898665541289;Batata Crinkle Bem B|7898921567503;Torrada Marilan M.To|7896003739770,7896003739336;Ap Barb Gillette Pre|7500435011259;Salg Fandangos 160g|7892840822903;Bomb Neugebauer A.Ca|7891330020119;Coq Whisky Mansao Ma|7898694893069;Wafer Piraque 100g|7896024760678,7896024760647;Bisc Panco Rosquinha|7891203050663;Massa Pastel Arosco|7898268500034;Pimentao Verde Kg|;Milhoca Chico Bento|7898714350619;Batata Chef Chips Li|7898908069198;Wrap Wickbold Ta Pro|7896066303185;Chopp Vinho Stempel|7896741650429;Sprite 350ml|7894900681017;Mort Def Seara Fat B|;Cig Lm First Cut Red|78942653;Choc Nestle Kit Kat|7891000457641";
 const DBK="mercado-db",norm=s=>s.trim().toLowerCase();
 let db;try{db=JSON.parse(localStorage.getItem(DBK))}catch(e){}
-if(!Array.isArray(db))db=SEED.split(";").map(x=>{const[p,c,n]=x.split(",");return{n,p:+p,c,e:[]}});
+if(!Array.isArray(db))db=[];
+const key=c=>String(c).replace(/^0+/,"");
 const saveDb=()=>{try{localStorage.setItem(DBK,JSON.stringify(db))}catch(e){showSnack("Sem espaço para salvar")}$("scCount").textContent=db.length;$("scNames").replaceChildren(...[...new Set(db.map(x=>x.n))].map(n=>new Option(n,n)))};
 function upsert(n,p,c,eans){
   n=full(String(n||"").trim()).slice(0,60);if(!n)return;
@@ -1303,6 +1315,17 @@ function upsert(n,p,c,eans){
   for(const e of eans||[]){db.forEach(i=>i.e=i.e.filter(v=>v!==e));x.e.push(e)}
 }
 db.forEach(x=>x.n=full(x.n));
+let ver;try{ver=localStorage.getItem(DBK+"-v")}catch(e){}
+if(ver!=="2"){
+  db=db.filter(x=>x.e.length||!x.c);
+  for(const row of SEED.split(";")){
+    const[raw,list]=row.split("|"),n=full(raw).slice(0,60);
+    let x=db.find(i=>norm(i.n)===norm(n));
+    if(!x)db.push(x={n,p:0,c:"",e:[]});
+    for(const c of list?list.split(","):[])if(!db.some(i=>i.e.some(v=>key(v)===key(c))))x.e.push(c);
+  }
+  try{localStorage.setItem(DBK+"-v","2")}catch(e){}
+}
 const mergeDb=list=>{if(Array.isArray(list)){list.forEach(x=>x&&upsert(x.n,+x.p,String(x.c||""),Array.isArray(x.e)?x.e.map(String):[]));saveDb()}};
 const toC=v=>Math.round(parseFloat(String(v).replace(/\./g,"").replace(",","."))*100)||0;
 const brl=c=>c?(c/100).toLocaleString("pt-BR",{minimumFractionDigits:2}):"";
@@ -1311,13 +1334,14 @@ let stream,run=0,code="",last="",lastAt=0,qty=1;
 const msg=t=>$("scMsg").textContent=t;
 const setQty=v=>{qty=Math.max(1,v);$("scQty").value=qty};
 function found(c){
-  code=c;const x=db.find(i=>i.e.includes(c));
+  code=c;const x=db.find(i=>i.e.some(v=>key(v)===key(c))||i.c===key(c));
+  $("scCodePad").hidden=true;
   $("scForm").hidden=false;setQty(1);
   $("scName").value=x?x.n:"";$("scPrice").value="";
   msg(x?x.n:"Novo código: escolha ou digite o nome");play("save");vib(40);
   $(x?"scPrice":"scName").focus();
 }
-function resume(){last=code;lastAt=Date.now();code="";$("scForm").hidden=true;$("scCode").value="";document.activeElement.blur();msg(stream?"Aponte para o código":"Digite o código")}
+function resume(){$("scCodePad").hidden=true;last=code;lastAt=Date.now();code="";$("scForm").hidden=true;$("scCode").value="";document.activeElement.blur();msg(stream?"Aponte para o código":"Digite o código")}
 function add(){
   const name=$("scName").value.trim(),cents=toC($("scPrice").value);
   if(!name||!cents||cents>CAP*100){msg("Informe nome e valor");play("deny");return}
@@ -1327,7 +1351,7 @@ function add(){
   persist();renderCounts();renderList({flashId:it.id});animateTotal(total());play("add");resume();
 }
 async function start(){
-  hideSnack();disarm();dlg.showModal();$("scForm").hidden=true;last="";const my=++run;
+  hideSnack();disarm();dlg.showModal();$("scForm").hidden=true;$("scCodePad").hidden=true;last="";const my=++run;
   if(!("BarcodeDetector"in window)||!navigator.mediaDevices){vid.hidden=true;msg("Leitura por câmera indisponível aqui: digite o código");return}
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}});
@@ -1336,7 +1360,7 @@ async function start(){
     const tr=s.getVideoTracks()[0],cap=tr.getCapabilities?.()||{};
     if(cap.focusMode?.includes("continuous"))tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
     let on=false;$("scTorch").hidden=!cap.torch;$("scTorch").onclick=()=>tr.applyConstraints({advanced:[{torch:on=!on}]});
-    const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});msg("Aponte para o código");
+    const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});msg("Aponte para o código");
     (async function loop(){
       if(my!==run)return;
       if(!code)try{const[r]=await det.detect(vid);if(my===run&&!code&&r&&!(r.rawValue===last&&Date.now()-lastAt<2500))found(r.rawValue);else if(r&&r.rawValue===last)lastAt=Date.now()}catch(e){}
@@ -1347,13 +1371,16 @@ async function start(){
 dlg.addEventListener("close",()=>{run++;code="";stream?.getTracks().forEach(t=>t.stop());stream=null});
 document.addEventListener("visibilitychange",()=>document.hidden&&dlg.open&&dlg.close());
 $("scClose").onclick=()=>dlg.close();
-$("scGo").onclick=()=>{const c=$("scCode").value.trim();if(/^\d{6,14}$/.test(c))found(c)};
+$("scGo").onclick=()=>{const c=$("scCode").value.trim();if(/^\d{4,14}$/.test(c))found(c)};
 $("scPrice").oninput=e=>e.target.value=brl(+e.target.value.replace(/\D/g,"").slice(0,9));
-for(const k of"1 2 3 4 5 6 7 8 9 00 0 ⌫".split(" ")){
-  const b=document.createElement("button");b.type="button";b.textContent=k;
-  b.onclick=()=>{let d=$("scPrice").value.replace(/\D/g,"");d=k==="⌫"?d.slice(0,-1):d+k;$("scPrice").value=brl(+d.slice(0,9));vib(8)};
-  $("scPad").append(b);
-}
+const pad=(id,fn)=>{for(const k of"1 2 3 4 5 6 7 8 9 00 0 ⌫".split(" ")){
+  const b=document.createElement("button");b.type="button";b.textContent=k;b.onclick=()=>{fn(k);vib(8)};
+  if(k==="⌫")b.oncontextmenu=e=>{e.preventDefault();$(id==="scPad"?"scPrice":"scCode").value="";vib(30)};$(id).append(b);
+}};
+const typed=(v,k)=>k==="⌫"?v.slice(0,-1):v+k;
+pad("scPad",k=>$("scPrice").value=brl(+typed($("scPrice").value.replace(/\D/g,""),k).slice(0,9)));
+pad("scCodePad",k=>$("scCode").value=typed($("scCode").value,k).slice(0,14));
+$("scCode").onfocus=$("scCode").onclick=()=>$("scCodePad").hidden=false;
 $("scLess").onclick=()=>setQty(qty-1);$("scMore").onclick=()=>setQty(qty+1);
 $("scAdd").onclick=add;$("scSkip").onclick=resume;
 dlg.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();e.target.id==="scCode"?$("scGo").click():e.target.id==="scName"?$("scPrice").focus():add()}});
@@ -1361,6 +1388,7 @@ $("scImport").onclick=()=>{
   const t=$("scText").value;let n=0;
   for(const m of t.matchAll(/^[ \t]*(.+?)[ \t]*\(Código:\s*(\d+)\s*\)[\s\S]*?Vl\. Unit\.:\s*([\d.,]+)/gm)){upsert(m[1],toC(m[3]),m[2]);n++}
   for(const m of t.matchAll(/^(\d{8,14});([^;\n]+);?([\d.,]*)\s*$/gm)){upsert(m[2],toC(m[3]),"",[m[1]]);n++}
+  for(const m of t.matchAll(/^([^\t\n]+)\t[ ]*(\d{8,14})[ \t\r]*$/gm)){upsert(m[1],0,"",[m[2]]);n++}
   saveDb();msg(n?n+" linhas importadas":"Formato não reconhecido");if(n)$("scText").value="";
 };
 const openScan=document.createElement("button");openScan.id="scanBtn";openScan.className="primary sc-open";openScan.textContent="▥ Escanear";openScan.onclick=start;$("addBtn").before(openScan);

@@ -5,7 +5,7 @@ Calculadora de compras com leitor de código de barras. PWA em HTML, CSS e JavaS
 - Total em tempo real, com quantidade por item
 - Leitura de código de barras (EAN/UPC) pela câmera, com lanterna em aparelhos compatíveis
 - Base de produtos que aprende novos códigos
-- Importação de listas do mercado (texto da nota ou `código;nome;preço`)
+- Importação de listas do mercado (`nome [tab] código de barras`, texto da nota ou `código;nome;preço`)
 - Perfis de compra separados
 - Backup e restauração em JSON
 - Instalável e com uso offline
@@ -21,3 +21,14 @@ Calculadora de compras com leitor de código de barras. PWA em HTML, CSS e JavaS
 
 ## Privacidade
 Os dados ficam no `localStorage` do navegador. Faça backup antes de limpar os dados do site.
+
+## Publicar no GitHub Pages
+```bash
+git init
+git add .
+git commit -m "Mercado+ v1"
+git branch -M main
+git remote add origin https://github.com/SEU_USUARIO/mercado-plus.git
+git push -u origin main
+```
+No GitHub: **Settings > Pages > Deploy from a branch > main / (root)**.
