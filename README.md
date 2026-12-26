@@ -5,7 +5,7 @@ Calculadora de compras com leitor de código de barras. PWA em HTML, CSS e JavaS
 - Total em tempo real, com quantidade por item
 - Leitura de código de barras (EAN/UPC) pela câmera, com lanterna em aparelhos compatíveis
 - Base de produtos que aprende novos códigos
-- Importação de listas do mercado (`nome [tab] código de barras`, texto da nota ou `código;nome;preço`)
+- Importação de arquivo .txt em Backup e restauração (`nome - código de barras`, `nome [tab] código de barras`, texto da nota ou `código;nome;preço`)
 - Perfis de compra separados
 - Backup e restauração em JSON
 - Instalável e com uso offline
@@ -17,7 +17,7 @@ Calculadora de compras com leitor de código de barras. PWA em HTML, CSS e JavaS
 
 ## Requisitos
 - Câmera: HTTPS e navegador com `BarcodeDetector` (ex.: Chrome no Android).
-- Sem esse suporte, digite o código no campo do leitor.
+- Sem esse suporte, a leitura de código não fica disponível.
 
 ## Privacidade
 Os dados ficam no `localStorage` do navegador. Faça backup antes de limpar os dados do site.
