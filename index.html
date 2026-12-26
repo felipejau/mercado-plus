@@ -16,10 +16,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
-<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
-<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
-<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mercado+ · Calculadora de Compras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -402,7 +399,7 @@ main>.in:first-child{flex:1.35;min-height:150px;display:flex}
     <div class="top-actions">
       <button id="installBtn" class="pillbtn" hidden title="Instalar aplicativo" aria-label="Instalar aplicativo">
         <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        Instalar app
+        <span id="instText">Instalar app</span>
       </button>
       <button id="profileBtn" class="pillbtn top-mini" title="Perfis" aria-label="Gerenciar perfis">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
@@ -1400,15 +1397,15 @@ window.addEventListener("beforeinstallprompt",e=>{
   if(standalone)return;
   installEvt=e;installBtn.hidden=false;
 });
+let instT=null;
 installBtn.addEventListener("click",async()=>{
-  if(!installEvt){play("open");showSnack(isIOS?"No Safari: Compartilhar > Adicionar à Tela de Início":"O Chrome ainda não liberou a instalação. Se já instalou, abra pelo ícone; se não, recarregue a página.");return}
-  play("save");
-  try{
-    installEvt.prompt();
-    const ch=await installEvt.userChoice;
-    if(ch&&ch.outcome==="accepted")showSnack("Instalando o Mercado+ 📲");
-  }catch(e){}
-  installEvt=null;window.bip=null;
+  if(installEvt){
+    const p=installEvt;installEvt=null;
+    try{p.prompt();const r=await p.userChoice;if(!r||r.outcome!=="accepted")installEvt=p}catch(e){installEvt=p}
+    return;
+  }
+  $("instText").textContent=isIOS?"Compartilhar › Tela de Início":"Menu ⋮ › Instalar app";
+  clearTimeout(instT);instT=setTimeout(()=>{$("instText").textContent="Instalar app"},3000);
 });
 window.addEventListener("appinstalled",()=>{installBtn.hidden=true;showSnack("Mercado+ instalado ✓")});
 
