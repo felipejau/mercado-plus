@@ -1394,21 +1394,21 @@ let installEvt=window.bip||null;
 const installBtn=$("installBtn");
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-installBtn.hidden=!!standalone||!(installEvt||isIOS);
+installBtn.hidden=!!standalone;
 window.addEventListener("beforeinstallprompt",e=>{
   e.preventDefault();
   if(standalone)return;
   installEvt=e;installBtn.hidden=false;
 });
 installBtn.addEventListener("click",async()=>{
-  if(!installEvt){if(isIOS){play("open");showSnack("No Safari: Compartilhar > Adicionar à Tela de Início")}return}
+  if(!installEvt){play("open");showSnack(isIOS?"No Safari: Compartilhar > Adicionar à Tela de Início":"O Chrome ainda não liberou a instalação. Se já instalou, abra pelo ícone; se não, recarregue a página.");return}
   play("save");
   try{
     installEvt.prompt();
     const ch=await installEvt.userChoice;
     if(ch&&ch.outcome==="accepted")showSnack("Instalando o Mercado+ 📲");
   }catch(e){}
-  installEvt=null;window.bip=null;installBtn.hidden=true;
+  installEvt=null;window.bip=null;
 });
 window.addEventListener("appinstalled",()=>{installBtn.hidden=true;showSnack("Mercado+ instalado ✓")});
 
