@@ -1393,28 +1393,22 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
 let installEvt=window.bip||null;
 const installBtn=$("installBtn");
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-installBtn.hidden=!!standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+installBtn.hidden=!!standalone||!(installEvt||isIOS);
 window.addEventListener("beforeinstallprompt",e=>{
   e.preventDefault();
   if(standalone)return;
   installEvt=e;installBtn.hidden=false;
 });
 installBtn.addEventListener("click",async()=>{
-  if(!installEvt){
-    const ua=navigator.userAgent;play("open");
-    showSnack(window.top!==window?"A prévia não instala: abra o app publicado em https"
-      :!window.isSecureContext?"Abra o app por um endereço https"
-      :/iphone|ipad|ipod/i.test(ua)?"No Safari: Compartilhar > Adicionar à Tela de Início"
-      :/; wv\)|Instagram|FBAN|FBAV/.test(ua)?"Abra este link no Chrome para instalar"
-      :"No Chrome: menu ⋮ > Adicionar à tela inicial. Se já instalou, abra pelo ícone");
-    return}
+  if(!installEvt){if(isIOS){play("open");showSnack("No Safari: Compartilhar > Adicionar à Tela de Início")}return}
   play("save");
   try{
     installEvt.prompt();
     const ch=await installEvt.userChoice;
     if(ch&&ch.outcome==="accepted")showSnack("Instalando o Mercado+ 📲");
   }catch(e){}
-  installEvt=null;
+  installEvt=null;window.bip=null;installBtn.hidden=true;
 });
 window.addEventListener("appinstalled",()=>{installBtn.hidden=true;showSnack("Mercado+ instalado ✓")});
 
