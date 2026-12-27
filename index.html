@@ -407,14 +407,14 @@ main>.in:first-child{flex:1.35;min-height:150px;display:flex}
       <button id="dataBtn" class="pillbtn top-mini" title="Backup e restauração" aria-label="Backup e restauração">
         <svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3m3 3-3 3M17 17H7l3 3m-3-3 3-3"/></svg>
       </button>
-      <button id="themeBtn" class="pillbtn top-mini" title="Tema claro ou escuro" aria-label="Alternar tema claro ou escuro">
-        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      </button>
       <button id="soundBtn" class="pillbtn" aria-pressed="true" title="Som ligado" aria-label="Som">
         <svg id="soundOnIco" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path class="wv" d="M14.5 9.5a4 4 0 0 1 0 5"/><path class="wv wv2" d="M17 7a8 8 0 0 1 0 10"/></svg>
         <svg id="soundOffIco" viewBox="0 0 24 24" hidden><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>
-        Som
       </button>
+      <div id="tema" role="group" aria-label="Tema do app">
+        <button type="button" data-tema="light" aria-label="Modo claro"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg></button>
+        <button type="button" data-tema="dark" aria-label="Modo escuro"><svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg></button>
+      </div>
     </div>
   </header>
 
@@ -597,6 +597,21 @@ main>.in:first-child{flex:1.35;min-height:150px;display:flex}
 @keyframes scanline{from{top:20px}to{top:calc(100% - 22px)}}
 #scan .sc-aim.ok{border-color:#30D158;transform:scale(.97)}.sc-aim.ok i{background:#30D158;box-shadow:0 0 8px #30D158}
 #scan .sc-sheet{flex:none}
+/* som em botão redondo e tema em seletor */
+.top-actions{align-items:center}
+.top-actions #profileBtn,.top-actions #dataBtn,.top-actions #soundBtn{width:34px;height:34px;border-radius:50%;background:var(--card);color:var(--ink)}
+.top-actions #soundBtn.off{color:var(--muted)}
+#tema{position:relative;display:grid;grid-template-columns:1fr 1fr;width:84px;padding:2px;border-radius:99px;background:var(--card)}
+#tema::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/2);border-radius:99px;background:var(--thumb);box-shadow:0 2px 8px rgba(0,0,0,.12);transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+#tema button{position:relative;display:grid;place-items:center;height:30px;padding:0;color:var(--muted)}
+#tema button[aria-pressed=true]{color:var(--ink)}
+#tema svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:340px){#tema{width:68px}}
+/* botão + do total */
+.card .orb,.card:hover .orb{width:60px;height:60px;background:var(--blue);box-shadow:0 8px 18px -8px var(--blue);transition:transform .15s}
+.card .orb svg{width:28px;height:28px;stroke:#fff;stroke-width:2.2!important}
+.card:active .orb{transform:scale(.9)}
+@media (max-width:360px){.card .orb,.card:hover .orb{width:52px;height:52px}}
 </style>
 <script>
 (function(){
@@ -1108,8 +1123,7 @@ function paintSound(){
 }
 soundBtn.addEventListener("click",()=>{
   state.sound=!state.sound;persist();paintSound();
-  if(state.sound){play("toggle");vib(10);showSnack("Som ligado 🔊")}
-  else showSnack("Som desligado 🔇");
+  if(state.sound){play("toggle");vib(10)}
 });
 
 /* ---------- perfis: armazenamento consistente e troca imediata ---------- */
@@ -1378,11 +1392,14 @@ listEl.addEventListener("keydown",e=>{
     const i=["auto","light","dark"].indexOf(t);
     seg.firstElementChild.style.transform=`translateX(${i*100}%)`;
     seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));
+    const d=t==="dark"||(t==="auto"&&dark.matches);
+    $("tema").style.setProperty("--i",d?1:0);
+    $("tema").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.tema==="dark")===d)));
     document.querySelector('meta[name="theme-color"]').content=(t==="dark"||(t==="auto"&&dark.matches))?"#000000":"#FFFFFF";
   }
   seg.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;t=b.dataset.t;try{localStorage.setItem("mercado-plus-theme",t)}catch(x){}play("toggle");apply()});
   dark.addEventListener("change",apply);apply();
-  $("themeBtn").addEventListener("click",()=>{const d=t==="dark"||(t==="auto"&&dark.matches);seg.querySelector('[data-t="'+(d?"light":"dark")+'"]').click()});
+  $("tema").addEventListener("click",e=>{const b=e.target.closest("[data-tema]");if(b)seg.querySelector('[data-t="'+b.dataset.tema+'"]').click()});
 })();
 
 /* PWA */
